@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 type IconName =
   | "menu" | "arrow" | "search" | "home" | "news" | "user" | "book"
@@ -91,18 +91,34 @@ export default function Home() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [scrolled, setScrolled] = useState(false);
-  const lastScrollY = useRef(0);
+  const [motionReady, setMotionReady] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      const currentScrollY = window.scrollY;
-      const scrollingUp = currentScrollY < lastScrollY.current;
-      setScrolled(currentScrollY > 50 && !scrollingUp);
-      lastScrollY.current = currentScrollY;
-    };
+    const handleScroll = () => setScrolled(window.scrollY > 80);
     handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  useEffect(() => {
+    if (!("IntersectionObserver" in window)) return;
+
+    const elements = document.querySelectorAll<HTMLElement>("[data-reveal]");
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          entry.target.classList.toggle("is-visible", entry.isIntersecting);
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -6% 0px" },
+    );
+
+    elements.forEach((element) => observer.observe(element));
+    setMotionReady(true);
+
+    return () => {
+      observer.disconnect();
+    };
   }, []);
 
   const visibleNews = useMemo(
@@ -111,7 +127,7 @@ export default function Home() {
   );
 
   return (
-    <main>
+    <main className={motionReady ? "scroll-motion-ready" : undefined}>
       <header className={scrolled ? "navbar-wrapper scrolled" : "navbar-wrapper"} id="beranda">
         <nav className="navbar" aria-label="Navigasi utama">
           <a className="brand" href="#beranda" aria-label="SD XX, beranda">
@@ -145,16 +161,16 @@ export default function Home() {
         <div className="hero-doodle hero-doodle-right">✦</div>
         <div className="container hero-container">
           <div className="hero-content">
-            <div className="hero-badge"><Icon name="megaphone" size={17} /><span>Pendaftaran siswa baru 2026/2027 telah dibuka!</span></div>
-            <h1 className="hero-title">Mewujudkan Generasi <span className="highlight-blue">Cerdas</span>, <span className="highlight-orange">Kreatif</span> &amp; Berkarakter</h1>
-            <p className="hero-description">Pendidikan yang menyenangkan, inspiratif, dan penuh makna untuk menemani setiap langkah tumbuh kembang siswa.</p>
-            <div className="hero-actions">
+            <div className="hero-badge" data-reveal="up"><Icon name="megaphone" size={17} /><span>Pendaftaran siswa baru 2026/2027 telah dibuka!</span></div>
+            <h1 className="hero-title" data-reveal="up">Mewujudkan Generasi <span className="highlight-blue">Cerdas</span>, <span className="highlight-orange">Kreatif</span> &amp; Berkarakter</h1>
+            <p className="hero-description" data-reveal="up">Pendidikan yang menyenangkan, inspiratif, dan penuh makna untuk menemani setiap langkah tumbuh kembang siswa.</p>
+            <div className="hero-actions" data-reveal="up">
               <a href="#ppdb" className="btn-primary-hero">Daftar PPDB Online <Icon name="arrow" size={17} /></a>
               <a href="#profil" className="btn-secondary-hero"><span className="play-icon">▶</span> Jelajahi sekolah</a>
             </div>
-            <div className="hero-social-proof"><span className="avatar-stack"><i>😊</i><i>📚</i><i>✨</i></span><span><strong>Belajar dengan bahagia</strong><small>Ruang tumbuh untuk setiap potensi</small></span></div>
+            <div className="hero-social-proof" data-reveal="up"><span className="avatar-stack"><i>😊</i><i>📚</i><i>✨</i></span><span><strong>Belajar dengan bahagia</strong><small>Ruang tumbuh untuk setiap potensi</small></span></div>
           </div>
-          <div className="hero-illustration" aria-hidden="true">
+          <div className="hero-illustration" aria-hidden="true" data-reveal="zoom">
             <div className="illustration-sun" />
             <div className="illustration-book"><span /><span /></div>
             <div className="illustration-pencil" />
@@ -167,21 +183,21 @@ export default function Home() {
 
       <section className="stats-section" aria-label="Statistik sekolah">
         <div className="stats-container">
-          <article className="stat-card"><div className="stat-icon icon-blue"><Icon name="graduate" size={23} /></div><div className="stat-info"><h2>850<span>+</span></h2><p>Siswa aktif</p></div></article>
-          <article className="stat-card"><div className="stat-icon icon-orange"><Icon name="teacher" size={23} /></div><div className="stat-info"><h2>45<span>+</span></h2><p>Guru & tenaga pengajar</p></div></article>
-          <article className="stat-card"><div className="stat-icon icon-green"><Icon name="trophy" size={23} /></div><div className="stat-info"><h2>120<span>+</span></h2><p>Prestasi diraih</p></div></article>
-          <article className="stat-card"><div className="stat-icon icon-purple"><Icon name="shapes" size={23} /></div><div className="stat-info"><h2>18</h2><p>Ekstrakurikuler</p></div></article>
+          <article className="stat-card" data-reveal="up"><div className="stat-icon icon-blue"><Icon name="graduate" size={23} /></div><div className="stat-info"><h2>850<span>+</span></h2><p>Siswa aktif</p></div></article>
+          <article className="stat-card" data-reveal="up"><div className="stat-icon icon-orange"><Icon name="teacher" size={23} /></div><div className="stat-info"><h2>45<span>+</span></h2><p>Guru & tenaga pengajar</p></div></article>
+          <article className="stat-card" data-reveal="up"><div className="stat-icon icon-green"><Icon name="trophy" size={23} /></div><div className="stat-info"><h2>120<span>+</span></h2><p>Prestasi diraih</p></div></article>
+          <article className="stat-card" data-reveal="up"><div className="stat-icon icon-purple"><Icon name="shapes" size={23} /></div><div className="stat-info"><h2>18</h2><p>Ekstrakurikuler</p></div></article>
         </div>
       </section>
 
       <section className="principal-section section" id="profil">
         <div className="section-container principal-grid">
-          <div className="principal-image-wrapper">
+          <div className="principal-image-wrapper" data-reveal="left">
             <div className="principal-card-photo"><Image src="https://images.unsplash.com/photo-1577896851231-70ef18881754?auto=format&fit=crop&w=1000&q=85" alt="Guru mendampingi siswa di dalam kelas" fill sizes="(max-width: 700px) 90vw, 360px" /></div>
             <div className="principal-badge-accent"><Icon name="quote" size={24} /></div>
             <div className="principal-caption"><span>Keluarga besar</span><strong>SD XX</strong></div>
           </div>
-          <div className="principal-text">
+          <div className="principal-text" data-reveal="right">
             <span className="sub-title">Sambutan kepala sekolah</span>
             <h2>Selamat datang di rumah kedua untuk bertumbuh.</h2>
             <p>“Pendidikan bukan hanya mengasah kecerdasan, tetapi juga menumbuhkan empati dan karakter. Kami mendampingi setiap siswa untuk menemukan minat terbaiknya dalam lingkungan belajar yang ramah, kreatif, dan penuh semangat.”</p>
@@ -192,23 +208,23 @@ export default function Home() {
 
       <section className="programs-section section" id="akademik">
         <div className="section-container">
-          <div className="section-header text-center"><span className="sub-title">Program kami</span><h2>Belajar dengan cara yang lebih seru</h2><p className="header-desc">Pengalaman belajar interaktif yang membuka ruang bagi setiap potensi.</p></div>
-          <div className="programs-grid">{programs.map((program, index) => <article className="program-card" key={program.title}><div className={`program-icon icon-${program.tone}`}><Icon name={program.icon} size={23} /></div><span className="program-number">0{index + 1}</span><h3>{program.title}</h3><p>{program.text}</p><a href="#ppdb" aria-label={`Pelajari ${program.title}`}><Icon name="arrow" size={17} /></a></article>)}</div>
+          <div className="section-header text-center" data-reveal="up"><span className="sub-title">Program kami</span><h2>Belajar dengan cara yang lebih seru</h2><p className="header-desc">Pengalaman belajar interaktif yang membuka ruang bagi setiap potensi.</p></div>
+          <div className="programs-grid">{programs.map((program, index) => <article className="program-card" data-reveal="up" key={program.title}><div className={`program-icon icon-${program.tone}`}><Icon name={program.icon} size={23} /></div><span className="program-number">0{index + 1}</span><h3>{program.title}</h3><p>{program.text}</p><a href="#ppdb" aria-label={`Pelajari ${program.title}`}><Icon name="arrow" size={17} /></a></article>)}</div>
         </div>
       </section>
 
       <section className="news-section section" id="berita">
         <div className="section-container">
-          <div className="news-header"><div><span className="sub-title">Informasi terkini</span><h2>Cerita seru dari sekolah</h2></div><a href="#berita" className="view-all-link">Lihat semua berita <Icon name="arrow" size={16} /></a></div>
-          <div className="news-grid">{visibleNews.map((item) => <article className="news-card" key={item.title}><div className="news-thumb"><Image src={item.image} alt={item.title} fill sizes="(max-width: 700px) 90vw, 360px" /><span className="badge">{item.category}</span></div><div className="news-content"><time><Icon name="clock" size={14} />{item.date}</time><h3>{item.title}</h3><p>{item.text}</p><a href="#berita" className="read-more">Baca selengkapnya <Icon name="arrow" size={15} /></a></div></article>)}</div>
+          <div className="news-header" data-reveal="up"><div><span className="sub-title">Informasi terkini</span><h2>Cerita seru dari sekolah</h2></div><a href="#berita" className="view-all-link">Lihat semua berita <Icon name="arrow" size={16} /></a></div>
+          <div className="news-grid">{visibleNews.map((item) => <article className="news-card" data-reveal="up" key={item.title}><div className="news-thumb"><Image src={item.image} alt={item.title} fill sizes="(max-width: 700px) 90vw, 360px" /><span className="badge">{item.category}</span></div><div className="news-content"><time><Icon name="clock" size={14} />{item.date}</time><h3>{item.title}</h3><p>{item.text}</p><a href="#berita" className="read-more">Baca selengkapnya <Icon name="arrow" size={15} /></a></div></article>)}</div>
           {visibleNews.length === 0 && <p className="no-results">Belum ada berita yang cocok. Coba kata kunci lain.</p>}
         </div>
       </section>
 
       <section className="about-section section" id="tentang">
         <div className="about-container">
-          <div className="about-header"><span className="sub-title">Tentang kami</span><h2>Mengenal lebih dekat <span className="highlight">SD XX</span></h2><p className="header-desc">Mendidik generasi yang cerdas, berkarakter mulia, dan siap menghadapi masa depan.</p></div>
-          <div className="about-main-card">
+          <div className="about-header" data-reveal="up"><span className="sub-title">Tentang kami</span><h2>Mengenal lebih dekat <span className="highlight">SD XX</span></h2><p className="header-desc">Mendidik generasi yang cerdas, berkarakter mulia, dan siap menghadapi masa depan.</p></div>
+          <div className="about-main-card" data-reveal="up">
             <div className="about-grid">
               <div className="about-text-col"><span className="badge-pill"><Icon name="clock" size={15} /> Sejarah kami</span><h3>Perjalanan membina generasi sejak 2010</h3><p>Berawal dari ruang belajar sederhana dengan semangat untuk menghadirkan pendidikan dasar yang memerdekakan. Kini, SD XX terus tumbuh menjadi komunitas belajar yang mendorong siswa untuk berani bermimpi dan berkarya.</p><p>Dengan dukungan para pendidik dan keluarga, kami memadukan keunggulan akademik, pembentukan karakter, serta pemanfaatan teknologi.</p><a href="#visi-misi" className="read-more">Kenali visi kami <Icon name="arrow" size={15} /></a></div>
               <div className="about-timeline-card"><h3>Langkah perjalanan</h3><div className="timeline-list"><div className="timeline-item"><span className="year-badge">2010</span><p>Memulai perjalanan dan menyambut angkatan pertama.</p></div><div className="timeline-item"><span className="year-badge">2016</span><p>Meraih akreditasi A dan mengembangkan fasilitas.</p></div><div className="timeline-item"><span className="year-badge">2022</span><p>Memperluas kelas digital dan kegiatan kreativitas siswa.</p></div></div></div>
@@ -219,35 +235,35 @@ export default function Home() {
 
       <section className="visi-misi-section section" id="visi-misi">
         <div className="section-container">
-          <div className="section-header text-center"><span className="sub-title">Landasan kami</span><h2>Nilai yang kami tumbuhkan bersama</h2></div>
+          <div className="section-header text-center" data-reveal="up"><span className="sub-title">Landasan kami</span><h2>Nilai yang kami tumbuhkan bersama</h2></div>
           <div className="visi-misi-grid">
-            <article className="vm-card"><div className="vm-icon"><Icon name="eye" size={23} /></div><span className="sub-title">Visi sekolah</span><h3>Menjadi ruang tumbuh bagi generasi yang berilmu, berakhlak, dan peduli pada sesama serta lingkungannya.</h3><p>Setiap anak berhak merasa diterima, didukung, dan terinspirasi untuk meraih potensi terbaiknya.</p></article>
-            <article className="vm-card"><div className="vm-icon orange"><Icon name="target" size={23} /></div><span className="sub-title">Misi sekolah</span><ul className="misi-list"><li><Icon name="check" size={17} />Menyediakan pembelajaran aktif sesuai minat dan bakat.</li><li><Icon name="check" size={17} />Menumbuhkan nilai moral, empati, dan tanggung jawab.</li><li><Icon name="check" size={17} />Mengembangkan literasi, teknologi, dan kreativitas.</li><li><Icon name="check" size={17} />Membangun kemitraan yang hangat dengan keluarga.</li></ul></article>
+            <article className="vm-card" data-reveal="left"><div className="vm-icon"><Icon name="eye" size={23} /></div><span className="sub-title">Visi sekolah</span><h3>Menjadi ruang tumbuh bagi generasi yang berilmu, berakhlak, dan peduli pada sesama serta lingkungannya.</h3><p>Setiap anak berhak merasa diterima, didukung, dan terinspirasi untuk meraih potensi terbaiknya.</p></article>
+            <article className="vm-card" data-reveal="right"><div className="vm-icon orange"><Icon name="target" size={23} /></div><span className="sub-title">Misi sekolah</span><ul className="misi-list"><li><Icon name="check" size={17} />Menyediakan pembelajaran aktif sesuai minat dan bakat.</li><li><Icon name="check" size={17} />Menumbuhkan nilai moral, empati, dan tanggung jawab.</li><li><Icon name="check" size={17} />Mengembangkan literasi, teknologi, dan kreativitas.</li><li><Icon name="check" size={17} />Membangun kemitraan yang hangat dengan keluarga.</li></ul></article>
           </div>
-          <div className="core-values-wrapper"><h3 className="values-title">Nilai utama kami <span>C.E.R.D.A.S</span></h3><div className="values-grid">{values.map(([letter, title, text]) => <article className="value-item" key={letter}><span className="val-letter">{letter}</span><h4>{title}</h4><p>{text}</p></article>)}</div></div>
+          <div className="core-values-wrapper" data-reveal="up"><h3 className="values-title">Nilai utama kami <span>C.E.R.D.A.S</span></h3><div className="values-grid">{values.map(([letter, title, text]) => <article className="value-item" key={letter}><span className="val-letter">{letter}</span><h4>{title}</h4><p>{text}</p></article>)}</div></div>
         </div>
       </section>
 
       <section className="facilities-section section" id="fasilitas">
         <div className="section-container">
-          <div className="section-header text-center"><span className="sub-title">Fasilitas sekolah</span><h2>Ruang nyaman untuk banyak kemungkinan</h2><p className="header-desc">Lingkungan yang mendukung siswa untuk belajar, mencoba, dan berkarya.</p></div>
-          <div className="facilities-grid">{facilities.map((facility) => <article className="facility-card" key={facility.title}><div className="facility-icon"><Icon name={facility.icon} size={24} /></div><h3>{facility.title}</h3><p>{facility.text}</p></article>)}</div>
+          <div className="section-header text-center" data-reveal="up"><span className="sub-title">Fasilitas sekolah</span><h2>Ruang nyaman untuk banyak kemungkinan</h2><p className="header-desc">Lingkungan yang mendukung siswa untuk belajar, mencoba, dan berkarya.</p></div>
+          <div className="facilities-grid">{facilities.map((facility) => <article className="facility-card" data-reveal="up" key={facility.title}><div className="facility-icon"><Icon name={facility.icon} size={24} /></div><h3>{facility.title}</h3><p>{facility.text}</p></article>)}</div>
         </div>
       </section>
 
       <section className="gallery-section section" id="galeri">
-        <div className="section-container"><div className="news-header"><div><span className="sub-title">Momen berharga</span><h2>Galeri kegiatan siswa</h2></div><a href="#galeri" className="view-all-link">Lihat video profil <Icon name="arrow" size={16} /></a></div><div className="gallery-grid">{gallery.map((item, index) => <div className={`gallery-image gallery-image-${index + 1}`} key={item.alt}><Image src={item.image} alt={item.alt} fill sizes="(max-width: 700px) 90vw, 500px" /><span><Icon name="image" size={15} />Kegiatan sekolah</span></div>)}</div></div>
+        <div className="section-container"><div className="news-header" data-reveal="up"><div><span className="sub-title">Momen berharga</span><h2>Galeri kegiatan siswa</h2></div><a href="#galeri" className="view-all-link">Lihat video profil <Icon name="arrow" size={16} /></a></div><div className="gallery-grid">{gallery.map((item, index) => <div className={`gallery-image gallery-image-${index + 1}`} data-reveal="up" key={item.alt}><Image src={item.image} alt={item.alt} fill sizes="(max-width: 700px) 90vw, 500px" /><span><Icon name="image" size={15} />Kegiatan sekolah</span></div>)}</div></div>
       </section>
 
       <section className="teachers-section section" id="guru">
-        <div className="section-container"><div className="section-header text-center"><span className="sub-title">Pengajar berpengalaman</span><h2>Guru yang hadir sepenuh hati</h2><p className="header-desc">Dibimbing oleh pendidik yang ramah, berdedikasi, dan selalu mendukung.</p></div><div className="teachers-grid">{teachers.map((teacher) => <article className="teacher-card" key={teacher.name}><div className={`teacher-avatar tone-${teacher.tone}`}>{teacher.initials}</div><h3>{teacher.name}</h3><span className="teacher-role">{teacher.role}</span></article>)}</div></div>
+        <div className="section-container"><div className="section-header text-center" data-reveal="up"><span className="sub-title">Pengajar berpengalaman</span><h2>Guru yang hadir sepenuh hati</h2><p className="header-desc">Dibimbing oleh pendidik yang ramah, berdedikasi, dan selalu mendukung.</p></div><div className="teachers-grid">{teachers.map((teacher) => <article className="teacher-card" data-reveal="up" key={teacher.name}><div className={`teacher-avatar tone-${teacher.tone}`}>{teacher.initials}</div><h3>{teacher.name}</h3><span className="teacher-role">{teacher.role}</span></article>)}</div></div>
       </section>
 
-      <section className="ppdb-section" id="ppdb"><div className="section-container ppdb-inner"><div><span className="sub-title">Tahun ajaran 2026/2027</span><h2>Temukan tempat untuk tumbuh dan bersinar.</h2><p>Pendaftaran siswa baru telah dibuka. Kami siap menyambut cerita baru bersama keluarga Anda.</p></div><a href="mailto:info@sdxx.sch.id" className="btn-primary-hero">Daftar PPDB Online <Icon name="arrow" size={17} /></a></div></section>
+      <section className="ppdb-section" id="ppdb"><div className="section-container ppdb-inner" data-reveal="up"><div><span className="sub-title">Tahun ajaran 2026/2027</span><h2>Temukan tempat untuk tumbuh dan bersinar.</h2><p>Pendaftaran siswa baru telah dibuka. Kami siap menyambut cerita baru bersama keluarga Anda.</p></div><a href="mailto:info@sdxx.sch.id" className="btn-primary-hero">Daftar PPDB Online <Icon name="arrow" size={17} /></a></div></section>
 
       <footer className="main-footer" id="kontak">
-        <div className="footer-container"><div className="footer-col brand-col"><a className="footer-logo" href="#beranda"><span className="footer-logo-icon"><Icon name="graduate" size={22} /></span><span>SD XX</span></a><p>Mewujudkan pendidikan dasar yang inovatif, ramah anak, dan berkarakter untuk masa depan yang lebih baik.</p><div className="social-links"><a href="#kontak" aria-label="Facebook"><Icon name="facebook" size={17} /></a><a href="#kontak" aria-label="Instagram"><Icon name="instagram" size={17} /></a><a href="#kontak" aria-label="YouTube"><Icon name="youtube" size={17} /></a></div></div><div className="footer-col"><h3>Tautan cepat</h3><a href="#profil">Profil sekolah</a><a href="#akademik">Program akademik</a><a href="#fasilitas">Fasilitas</a><a href="#ppdb">PPDB Online</a></div><div className="footer-col"><h3>Hubungi kami</h3><p><Icon name="pin" size={16} />Jl. Pendidikan No. 123, Kota XX</p><p><Icon name="phone" size={16} />(021) 555-0192</p><p><Icon name="mail" size={16} />info@sdxx.sch.id</p></div></div>
-        <div className="footer-bottom"><span>© 2026 SD XX. Hak cipta dilindungi.</span><a href="#beranda">Kembali ke atas ↑</a></div>
+        <div className="footer-container"><div className="footer-col brand-col" data-reveal="up"><a className="footer-logo" href="#beranda"><span className="footer-logo-icon"><Icon name="graduate" size={22} /></span><span>SD XX</span></a><p>Mewujudkan pendidikan dasar yang inovatif, ramah anak, dan berkarakter untuk masa depan yang lebih baik.</p><div className="social-links"><a href="#kontak" aria-label="Facebook"><Icon name="facebook" size={17} /></a><a href="#kontak" aria-label="Instagram"><Icon name="instagram" size={17} /></a><a href="#kontak" aria-label="YouTube"><Icon name="youtube" size={17} /></a></div></div><div className="footer-col" data-reveal="up"><h3>Tautan cepat</h3><a href="#profil">Profil sekolah</a><a href="#akademik">Program akademik</a><a href="#fasilitas">Fasilitas</a><a href="#ppdb">PPDB Online</a></div><div className="footer-col" data-reveal="up"><h3>Hubungi kami</h3><p><Icon name="pin" size={16} />Jl. Pendidikan No. 123, Kota XX</p><p><Icon name="phone" size={16} />(021) 555-0192</p><p><Icon name="mail" size={16} />info@sdxx.sch.id</p></div></div>
+        <div className="footer-bottom" data-reveal="up"><span>© 2026 SD XX. Hak cipta dilindungi.</span><a href="#beranda">Kembali ke atas ↑</a></div>
       </footer>
     </main>
   );
