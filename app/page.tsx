@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 type IconName =
   | "menu" | "arrow" | "search" | "home" | "news" | "user" | "book"
@@ -86,12 +86,58 @@ const gallery = [
   { image: "https://images.unsplash.com/photo-1529390079861-591de354faf5?auto=format&fit=crop&w=900&q=85", alt: "Kegiatan belajar bersama" },
 ];
 
+function AnimatedCounter({ value }: { value: number }) {
+  const [count, setCount] = useState(0);
+  const counterRef = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const counter = counterRef.current;
+    if (!counter) return;
+
+    let frame = 0;
+    if (!("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      frame = requestAnimationFrame(() => setCount(value));
+      return () => cancelAnimationFrame(frame);
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+
+        const startedAt = performance.now();
+        const duration = 2100;
+        const animate = (now: number) => {
+          const progress = Math.min((now - startedAt) / duration, 1);
+          const easedProgress = 1 - Math.pow(1 - progress, 4);
+          setCount(Math.round(value * easedProgress));
+
+          if (progress < 1) {
+            frame = requestAnimationFrame(animate);
+          }
+        };
+
+        observer.disconnect();
+        frame = requestAnimationFrame(animate);
+      },
+      { threshold: 0.4 },
+    );
+
+    observer.observe(counter);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [value]);
+
+  return <span ref={counterRef} className="stat-count">{count}</span>;
+}
+
 export default function Home() {
+  const mainRef = useRef<HTMLElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [scrolled, setScrolled] = useState(false);
-  const [motionReady, setMotionReady] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 80);
@@ -114,7 +160,7 @@ export default function Home() {
     );
 
     elements.forEach((element) => observer.observe(element));
-    setMotionReady(true);
+    mainRef.current?.classList.add("scroll-motion-ready");
 
     return () => {
       observer.disconnect();
@@ -127,7 +173,7 @@ export default function Home() {
   );
 
   return (
-    <main className={motionReady ? "scroll-motion-ready" : undefined}>
+    <main ref={mainRef}>
       <header className={scrolled ? "navbar-wrapper scrolled" : "navbar-wrapper"} id="beranda">
         <nav className="navbar" aria-label="Navigasi utama">
           <a className="brand" href="#beranda" aria-label="SD XX, beranda">
@@ -161,16 +207,16 @@ export default function Home() {
         <div className="hero-doodle hero-doodle-right">✦</div>
         <div className="container hero-container">
           <div className="hero-content">
-            <div className="hero-badge" data-reveal="up"><Icon name="megaphone" size={17} /><span>Pendaftaran siswa baru 2026/2027 telah dibuka!</span></div>
-            <h1 className="hero-title" data-reveal="up">Mewujudkan Generasi <span className="highlight-blue">Cerdas</span>, <span className="highlight-orange">Kreatif</span> &amp; Berkarakter</h1>
-            <p className="hero-description" data-reveal="up">Pendidikan yang menyenangkan, inspiratif, dan penuh makna untuk menemani setiap langkah tumbuh kembang siswa.</p>
-            <div className="hero-actions" data-reveal="up">
+            <div className="hero-badge"><Icon name="megaphone" size={17} /><span>Pendaftaran siswa baru 2026/2027 telah dibuka!</span></div>
+            <h1 className="hero-title">Mewujudkan Generasi <span className="highlight-blue">Cerdas</span>, <span className="highlight-orange">Kreatif</span> &amp; Berkarakter</h1>
+            <p className="hero-description">Pendidikan yang menyenangkan, inspiratif, dan penuh makna untuk menemani setiap langkah tumbuh kembang siswa.</p>
+            <div className="hero-actions">
               <a href="#ppdb" className="btn-primary-hero">Daftar PPDB Online <Icon name="arrow" size={17} /></a>
               <a href="#profil" className="btn-secondary-hero"><span className="play-icon">▶</span> Jelajahi sekolah</a>
             </div>
-            <div className="hero-social-proof" data-reveal="up"><span className="avatar-stack"><i>😊</i><i>📚</i><i>✨</i></span><span><strong>Belajar dengan bahagia</strong><small>Ruang tumbuh untuk setiap potensi</small></span></div>
+            <div className="hero-social-proof"><span className="avatar-stack"><i>😊</i><i>📚</i><i>✨</i></span><span><strong>Belajar dengan bahagia</strong><small>Ruang tumbuh untuk setiap potensi</small></span></div>
           </div>
-          <div className="hero-illustration" aria-hidden="true" data-reveal="zoom">
+          <div className="hero-illustration" aria-hidden="true">
             <div className="illustration-sun" />
             <div className="illustration-book"><span /><span /></div>
             <div className="illustration-pencil" />
@@ -183,10 +229,10 @@ export default function Home() {
 
       <section className="stats-section" aria-label="Statistik sekolah">
         <div className="stats-container">
-          <article className="stat-card" data-reveal="up"><div className="stat-icon icon-blue"><Icon name="graduate" size={23} /></div><div className="stat-info"><h2>850<span>+</span></h2><p>Siswa aktif</p></div></article>
-          <article className="stat-card" data-reveal="up"><div className="stat-icon icon-orange"><Icon name="teacher" size={23} /></div><div className="stat-info"><h2>45<span>+</span></h2><p>Guru & tenaga pengajar</p></div></article>
-          <article className="stat-card" data-reveal="up"><div className="stat-icon icon-green"><Icon name="trophy" size={23} /></div><div className="stat-info"><h2>120<span>+</span></h2><p>Prestasi diraih</p></div></article>
-          <article className="stat-card" data-reveal="up"><div className="stat-icon icon-purple"><Icon name="shapes" size={23} /></div><div className="stat-info"><h2>18</h2><p>Ekstrakurikuler</p></div></article>
+          <article className="stat-card"><div className="stat-icon icon-blue"><Icon name="graduate" size={23} /></div><div className="stat-info"><h2><AnimatedCounter value={850} /><span>+</span></h2><p>Siswa aktif</p></div></article>
+          <article className="stat-card"><div className="stat-icon icon-orange"><Icon name="teacher" size={23} /></div><div className="stat-info"><h2><AnimatedCounter value={45} /><span>+</span></h2><p>Guru & tenaga pengajar</p></div></article>
+          <article className="stat-card"><div className="stat-icon icon-green"><Icon name="trophy" size={23} /></div><div className="stat-info"><h2><AnimatedCounter value={120} /><span>+</span></h2><p>Prestasi diraih</p></div></article>
+          <article className="stat-card"><div className="stat-icon icon-purple"><Icon name="shapes" size={23} /></div><div className="stat-info"><h2><AnimatedCounter value={18} /></h2><p>Ekstrakurikuler</p></div></article>
         </div>
       </section>
 
